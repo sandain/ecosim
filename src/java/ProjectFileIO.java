@@ -178,21 +178,21 @@ public class ProjectFileIO {
                 out.write (String.format (
                     Locale.US,
                     "    " +
-                    "<result npop=\"%d\" omega=\"%.5f\" sigma=\"%.5f\"/>\n",
+                    "<result npop=\"%d\" omega=\"%s\" sigma=\"%s\"/>\n",
                     result.getNpop (), result.getOmega (), result.getSigma ()
                 ));
                 double omega[] = estimate.getOmega ();
                 out.write (String.format (
                     Locale.US,
                     "    " +
-                    "<omega slope=\"%.5f\" intercept=\"%.5f\"/>\n",
+                    "<omega slope=\"%s\" intercept=\"%s\"/>\n",
                     omega[0], omega[1]
                 ));
                 double sigma[] = estimate.getSigma ();
                 out.write (String.format (
                     Locale.US,
                     "    " +
-                    "<sigma slope=\"%.5f\" intercept=\"%.5f\"/>\n",
+                    "<sigma slope=\"%s\" intercept=\"%s\"/>\n",
                     sigma[0], sigma[1]
                 ));
                 out.write ("  </estimate>\n");
@@ -204,7 +204,7 @@ public class ProjectFileIO {
                 out.write (String.format (
                     Locale.US,
                     "    " +
-                    "<result npop=\"%d\" omega=\"%.5f\" sigma=\"%.5f\" " +
+                    "<result npop=\"%d\" omega=\"%s\" sigma=\"%s\" " +
                     "likelihood=\"%.5g\"/>\n",
                     result.getNpop (), result.getOmega (), result.getSigma (),
                     result.getLikelihood ()
@@ -237,13 +237,13 @@ public class ProjectFileIO {
                 out.write ("  <omegaCI>\n");
                 out.write (String.format (
                     Locale.US,
-                    "    <lower value=\"%.5f\" likelihood=\"%.5g\"/>\n",
+                    "    <lower value=\"%s\" likelihood=\"%.5g\"/>\n",
                     result[0],
                     likelihood[0]
                 ));
                 out.write (String.format (
                     Locale.US,
-                    "    <upper value=\"%.5f\" likelihood=\"%.5g\"/>\n",
+                    "    <upper value=\"%s\" likelihood=\"%.5g\"/>\n",
                     result[1],
                     likelihood[1]
                 ));
@@ -256,13 +256,13 @@ public class ProjectFileIO {
                 out.write ("  <sigmaCI>\n");
                 out.write (String.format (
                     Locale.US,
-                    "    <lower value=\"%.5f\" likelihood=\"%.5g\"/>\n",
+                    "    <lower value=\"%s\" likelihood=\"%.5g\"/>\n",
                     result[0],
                     likelihood[0]
                 ));
                 out.write (String.format (
                     Locale.US,
-                    "    <upper value=\"%.5f\" likelihood=\"%.5g\"/>\n",
+                    "    <upper value=\"%s\" likelihood=\"%.5g\"/>\n",
                     result[1],
                     likelihood[1]
                 ));

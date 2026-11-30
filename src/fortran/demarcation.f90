@@ -106,7 +106,7 @@ program demarcation
   bestlikelihood = 0.0d0
   likelihoodone = 0.0d0
   ! Make sure omega and sigma are greater than zero.
-  if (omega .gt. 1.0d-6 .and. sigma .gt. 1.0d-6) then
+  if (omega .gt. epsilon (0.0d0) .and. sigma .gt. epsilon (0.0d0)) then
     ! Test npop value = 1.
     if (debug) then
       write (unit = *, fmt = *) 'omega= ', omega

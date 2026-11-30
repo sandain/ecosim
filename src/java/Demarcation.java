@@ -416,13 +416,13 @@ public class Demarcation extends Tree {
             // Write the omega value.
             writer.write (String.format (
                 Locale.US,
-                "%-20.5f omega\n",
+                "%-20.12E omega\n",
                 omega
             ));
             // Write the sigma value.
             writer.write (String.format (
                 Locale.US,
-                "%-20.5f sigma\n",
+                "%-20.12E sigma\n",
                 sigma
             ));
             // Write the npop value.

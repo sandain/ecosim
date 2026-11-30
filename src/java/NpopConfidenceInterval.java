@@ -187,13 +187,13 @@ public class NpopConfidenceInterval implements Runnable {
             // Write the omega value.
             writer.write (String.format (
                 Locale.US,
-                "%-20.5f omega\n",
+                "%-20.12E omega\n",
                 hillclimbResult.getOmega ()
             ));
             // Write the sigma value.
             writer.write (String.format (
                 Locale.US,
-                "%-20.5f sigma\n",
+                "%-20.12E sigma\n",
                 hillclimbResult.getSigma ()
             ));
             // Write the npop value.
