@@ -1,5 +1,6 @@
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -25,6 +26,7 @@ import ecosim.ParameterEstimate;
 import ecosim.ParameterSet;
 import ecosim.ProjectFileIO;
 import ecosim.tree.InvalidTreeException;
+import ecosim.tree.Node;
 import ecosim.tree.Tree;
 
 /**
@@ -65,6 +67,23 @@ public class TestProjectFileIO {
         assertEquals (
             "Tree mismatch.", tree.toString (), loaded.getTree ().toString ()
         );
+    }
+
+    @Test
+    public void testOutgroup () {
+        // The outgroup leaf is marked as the outgroup, and no other node is.
+        Tree tree = loaded.getTree ();
+        assertNotNull ("Tree not loaded.", tree);
+        Node outgroup = tree.getDescendant (OUTGROUP);
+        assertEquals ("Outgroup not found.", OUTGROUP, outgroup.getName ());
+        assertTrue ("Outgroup not marked.", outgroup.isOutgroup ());
+        for (Node node: tree.getDescendants ()) {
+            if (node == outgroup) continue;
+            assertFalse (
+                "Node " + node.getName () + " marked as the outgroup.",
+                node.isOutgroup ()
+            );
+        }
     }
 
     @Test
