@@ -340,7 +340,7 @@ public class Simulation {
     /**
      *  Generate a tree using FastTree and the given sequence file.
      *
-     *  @param file The fasta formated sequence file.
+     *  @return The generated tree File saved in the working directory.
      */
     public File generateTree () {
         log.appendln ("Generating a tree using FastTree...");
