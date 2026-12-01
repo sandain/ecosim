@@ -23,7 +23,6 @@
 package ecosim;
 
 import ecosim.tree.InvalidTreeException;
-import ecosim.tree.Node;
 import ecosim.tree.Tree;
 
 import java.io.BufferedWriter;
