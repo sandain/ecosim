@@ -23,6 +23,7 @@
 package ecosim;
 
 import ecosim.tree.InvalidTreeException;
+import ecosim.tree.Node;
 import ecosim.tree.Tree;
 
 import java.io.BufferedWriter;
@@ -345,6 +346,10 @@ public class ProjectFileIO {
         }
         catch (Exception e) {
             e.printStackTrace ();
+        }
+        // Mark the tree with the outgroup
+        if (tree != null && outgroup != null) {
+            tree.getDescendant (outgroup).setOutgroup (true);
         }
     }
 
