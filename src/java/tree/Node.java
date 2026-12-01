@@ -393,6 +393,21 @@ public class Node implements Comparable<Node> {
         return distance;
     }
 
+
+    /**
+     *  Use complete-linkage binning to check whether the leaf node ancestors
+     *  of this node are a single bin. If the maximum distance between these
+     *  leaf nodes is less than the criterion criterion level, then this node
+     *  represents a single bin.
+     *
+     *  @param crit The sequence criterion level.
+     *  @return True if the leaf Node ancestors fall in a single bin.
+     */
+    public Boolean isSingleBin (Double crit) {
+        return isLeafNode () || maximumDistanceBetweenLeafNodes () <=
+            1.000d - crit - MainVariables.EPSILON;
+    }
+
     /**
      *  Returns an array of nodes that are descendants of this Node.
      *

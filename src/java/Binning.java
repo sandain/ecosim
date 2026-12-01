@@ -120,23 +120,14 @@ public class Binning implements Runnable {
      *  @return The number of bins.
      */
     private Integer getNumberBins (Double crit, Node node) {
-        Integer num = 0;
         // Return zero bins if the node is the outgroup.
         if (node.isOutgroup ()) return 0;
-        // Return one bin if the node is a leaf node.
-        if (node.isLeafNode ()) return 1;
-        // Calculate the maximum distance between the leaf node ancestors of
-        // the current node.
-        Double distance = node.maximumDistanceBetweenLeafNodes ();
-        // Recurse on the child nodes if the maximum distance exceeds the
-        // crit value, otherwise colapse this branch into one bin.
-        if (distance > 1.000d - crit - MainVariables.EPSILON) {
-            for (Node child: node.getChildren ()) {
-                num += getNumberBins (crit, child);
-            }
-        }
-        else {
-            num = 1;
+        // Return one bin if the node's ancestors fall into a single bin.
+        if (node.isSingleBin (crit)) return 1;
+        // Recurse on child nodes.
+        Integer num = 0;
+        for (Node child: node.getChildren ()) {
+            num += getNumberBins (crit, child);
         }
         return num;
     }
