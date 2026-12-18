@@ -31,16 +31,16 @@ import java.util.Collections;
  *
  *  The binning results are plotted as the number of sequence differences
  *  against the log base 2 of the number of bins. The flat ends of the curve
- *  are excluded, and the remaining points are split in two with a
- *  breakpoint search: every split that leaves at least two points on each
- *  side is tried, a straight line is fitted to each side, and the split with
- *  the smallest total squared error is kept. Only splits where both lines
- *  fall and the low divergence line is the steeper are accepted. The slope
- *  of the steeper line gives sigma, the slope of the shallower line gives
- *  omega, and the intersection of the two lines gives npop.
+ *  are excluded, and the remaining points are split in two at the midpoint,
+ *  by number of points. A straight line is fitted to each half: the sigma
+ *  line to the low divergence half, and the omega line to the high
+ *  divergence half. The slope of the sigma line gives sigma, the slope of
+ *  the omega line gives omega, and the intersection of the two lines gives
+ *  npop.
  *
- *  If no split is accepted, the estimate is not valid: omega and sigma are
- *  set to NaN and npop to 1.
+ *  The estimate is valid only if each half has at least two points, both
+ *  lines fall, and the sigma line is the steeper of the two. Otherwise,
+ *  omega and sigma are set to NaN and npop to 1.
  *
  *  @author Jason M. Wood
  *  @copyright GNU General Public License
@@ -78,31 +78,19 @@ public class ParameterEstimate implements Runnable {
         List<Point> points = getPoints (length);
         // Find the bounds of the points between the flat ends of the curve.
         Integer[] bounds = getBounds (points);
-        // Search for the split of the points into a sigma line and an omega
-        // line with the smallest total squared error.
-        Line bestSigma = null;
-        Line bestOmega = null;
-        Double bestError = Double.MAX_VALUE;
-        int first = bounds[0] + MIN_POINTS;
-        int last = bounds[1] - MIN_POINTS;
-        for (int split = first; split <= last; split ++) {
-            List<Point> sigmaPoints = points.subList (bounds[0], split);
-            List<Point> omegaPoints = points.subList (split, bounds[1]);
-            Line sigmaLine = new Line (sigmaPoints);
-            Line omegaLine = new Line (omegaPoints);
-            // Only accept splits where both lines fall and the sigma line is
-            // the steeper of the two.
-            if (! (sigmaLine.m < omegaLine.m && omegaLine.m < 0.0d)) continue;
-            Double error = sigmaLine.squaredError (sigmaPoints) +
-                omegaLine.squaredError (omegaPoints);
-            if (error < bestError) {
-                bestError = error;
-                bestSigma = sigmaLine;
-                bestOmega = omegaLine;
-            }
-        }
-        // Without an accepted split, the estimate is not valid.
-        if (bestSigma == null) {
+        // Split the points at the midpoint, and fit the sigma line to the low
+        // divergence half and the omega line to the high divergence half.
+        int split = bounds[0] + (bounds[1] - bounds[0]) / 2;
+        List<Point> sigmaPoints = points.subList (bounds[0], split);
+        List<Point> omegaPoints = points.subList (split, bounds[1]);
+        sigma = new Line (sigmaPoints);
+        omega = new Line (omegaPoints);
+        // The estimate is valid only if there are enough points, both lines
+        // fall, and the sigma line is the steeper of the two.
+        boolean valid = sigmaPoints.size () >= MIN_POINTS &&
+            omegaPoints.size () >= MIN_POINTS &&
+            sigma.m < omega.m && omega.m < 0.0d;
+        if (! valid) {
             sigma.m = Double.NaN;
             sigma.b = Double.NaN;
             omega.m = Double.NaN;
@@ -111,8 +99,6 @@ public class ParameterEstimate implements Runnable {
             hasRun = true;
             return;
         }
-        sigma = bestSigma;
-        omega = bestOmega;
         // Omega is estimated from the slope of the omega line.
         Double omegaEstimate = -1.0d * omega.m;
         // Sigma is estimated from the slope of the sigma line.
@@ -314,22 +300,6 @@ public class ParameterEstimate implements Runnable {
             int n = points.size ();
             b = (sumY * sumX2 - sumX * sumXY) / (n * sumX2 - sumX * sumX);
             m = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
-        }
-
-        /**
-         *  Calculate the sum of the squared vertical distances of the points
-         *  from this line.
-         *
-         *  @param points The points.
-         *  @return The sum of the squared errors.
-         */
-        public Double squaredError (List<Point> points) {
-            Double error = 0.0d;
-            for (Point point: points) {
-                Double residual = point.y - (m * point.x + b);
-                error += residual * residual;
-            }
-            return error;
         }
 
         public Double b;

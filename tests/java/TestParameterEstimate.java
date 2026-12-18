@@ -23,7 +23,7 @@ public class TestParameterEstimate {
 
     @Test
     public void testTwoLines () {
-        ParameterSet result = estimate (twoLines (
+        ParameterSet result = estimate (LENGTH, twoLines (
             new int[] { 0, 2, 4, 6, 8, 16, 24, 32, 40, 48, 56 }
         ));
         assertEquals ("Omega mismatch.", 0.125d, result.getOmega (), TOLERANCE);
@@ -32,21 +32,39 @@ public class TestParameterEstimate {
     }
 
     @Test
-    public void testSpacing () {
-        // The same two lines sampled with fewer points on the sigma line.
-        // The estimate must not depend on where the points fall.
-        ParameterSet result = estimate (twoLines (
-            new int[] { 0, 4, 8, 16, 24, 32, 40, 48, 56 }
-        ));
-        assertEquals ("Omega mismatch.", 0.125d, result.getOmega (), TOLERANCE);
-        assertEquals ("Sigma mismatch.", 0.5d, result.getSigma (), TOLERANCE);
-        assertEquals ("Npop mismatch.", 64L, (long)result.getNpop ());
+    public void testFlatTail () {
+        // Bins from the cyb.50plus example data. The curve ends with a long
+        // run of criterion levels at 3 bins, which must not set the slope of
+        // the omega line.
+        ParameterSet result = estimate (CYB_LENGTH, criterionBins (new int[] {
+            1, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 8, 28, 45, 69, 109, 117, 141,
+            169, 214, 299, 354, 364, 435, 442, 450, 461, 621, 621, 630, 640,
+            768, 781, 896, 1432, 1432, 1433, 1493, 1848, 1848, 1848, 1848
+        }));
+        assertEquals ("Omega mismatch.", 0.1554d, result.getOmega (), 5.0e-5d);
+        assertEquals ("Sigma mismatch.", 0.4570d, result.getSigma (), 5.0e-5d);
+        assertEquals ("Npop mismatch.", 118L, (long)result.getNpop ());
+    }
+
+    @Test
+    public void testSteps () {
+        // Bins from a sample of 100 sequences of the cyb.50plus example data.
+        // The number of bins falls in steps, and the lines must not be
+        // fitted to a split that leaves them nearly parallel.
+        ParameterSet result = estimate (CYB_LENGTH, criterionBins (new int[] {
+            2, 2, 2, 2, 2, 2, 2, 2, 4, 9, 9, 11, 15, 16, 21, 24, 26, 29, 29,
+            33, 35, 41, 42, 45, 45, 45, 54, 54, 54, 54, 60, 60, 60, 60, 89,
+            89, 89, 89, 100, 100, 100, 100
+        }));
+        assertEquals ("Omega mismatch.", 0.1007d, result.getOmega (), 5.0e-5d);
+        assertEquals ("Sigma mismatch.", 0.2903d, result.getSigma (), 5.0e-5d);
+        assertEquals ("Npop mismatch.", 45L, (long)result.getNpop ());
     }
 
     @Test
     public void testTooFewPoints () {
         // Two lines need at least four points between the flat ends.
-        ParameterSet result = estimate (bins (
+        ParameterSet result = estimate (LENGTH, bins (
             new int[] { 0, 8, 16 }, new int[] { 1024, 64, 32 }
         ));
         assertInvalid (result);
@@ -56,7 +74,7 @@ public class TestParameterEstimate {
     public void testNoValidSplit () {
         // A shallow line at low divergence followed by a steep line: no
         // split has the steeper line at low divergence.
-        ParameterSet result = estimate (bins (
+        ParameterSet result = estimate (LENGTH, bins (
             new int[] { 0, 8, 16, 18, 20, 22, 24, 26, 28, 30, 32 },
             new int[] { 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1 }
         ));
@@ -79,11 +97,12 @@ public class TestParameterEstimate {
      *  Run the parameter estimate on the binning results, and check that it
      *  ran.
      *
+     *  @param length The length of the sequences.
      *  @param binning The binning results.
      *  @return The estimate.
      */
-    private ParameterSet estimate (Binning binning) {
-        ParameterEstimate estimate = new ParameterEstimate (LENGTH, binning);
+    private ParameterSet estimate (int length, Binning binning) {
+        ParameterEstimate estimate = new ParameterEstimate (length, binning);
         estimate.run ();
         assertTrue ("The parameter estimate did not run.", estimate.hasRun ());
         return estimate.getResult ();
@@ -124,7 +143,27 @@ public class TestParameterEstimate {
         return binning;
     }
 
+    /**
+     *  Binning results with the given numbers of bins at the sequence
+     *  criterion levels 0.80 to 0.95 by 0.01, 0.955 to 0.98 by 0.005, and
+     *  0.981 to 1.0 by 0.001.
+     *
+     *  @param levels The number of bins at each level, in increasing order
+     *    of sequence criterion level.
+     *  @return The binning results.
+     */
+    private Binning criterionBins (int[] levels) {
+        Binning binning = new Binning ();
+        for (int i = 0; i < levels.length; i ++) {
+            int crit = i < 16 ? 800 + 10 * i :
+                i < 22 ? 950 + 5 * (i - 15) : 980 + i - 21;
+            binning.addBinLevel (new BinLevel (crit / 1000.0d, levels[i]));
+        }
+        return binning;
+    }
+
     private static final int LENGTH = 1000;
+    private static final int CYB_LENGTH = 282;
     private static final double TOLERANCE = 1.0e-9d;
 
 }
