@@ -96,7 +96,7 @@
     </javac>
     <!-- Run the tests. -->
     <junit printsummary="on" fork="true" haltonfailure="yes">
-      <formatter type="plain"/>
+      <formatter type="brief" usefile="false"/>
       <classpath refid="check.classpath"/>
       <batchtest fork="yes" todir="${build.dir}/tests">
         <fileset dir="${tests.dir}">
