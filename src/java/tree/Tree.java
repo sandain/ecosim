@@ -228,6 +228,18 @@ public class Tree {
     }
 
     /**
+     *  Returns the outgroup of this tree.
+     *
+     *  @return The outgroup, or null if this tree has none.
+     */
+    public Node getOutgroup () {
+        for (Node descendant: root.getDescendants ()) {
+            if (descendant.isOutgroup ()) return descendant;
+        }
+        return null;
+    }
+
+    /**
      *  Returns an array of nodes that are collapsed descendants of the
      *  root node.
      *
@@ -380,6 +392,74 @@ public class Tree {
      */
     public int size () {
         return numberOfDescendants (root);
+    }
+
+    /**
+     *  Split this tree into the largest sub-trees whose leaf nodes fall in a
+     *  single bin at a sequence criterion level, using complete-linkage
+     *  binning.  The outgroup is not part of any bin.  Each sub-tree is a
+     *  copy under a new root node, with a copy of the outgroup if this tree
+     *  has one, so that the distances from its leaf nodes to the root and
+     *  to the outgroup are the same as in this tree.
+     *
+     *  @param crit The sequence criterion level.
+     *  @return The sub-trees, one for each bin.
+     */
+    public ArrayList<Tree> split (Double crit) {
+        ArrayList<Tree> trees = new ArrayList<Tree> ();
+        split (crit, root, getOutgroup (), trees);
+        return trees;
+    }
+
+    /**
+     *  Private recursive method to split this tree into the largest
+     *  sub-trees whose leaf nodes fall in a single bin.
+     *
+     *  @param crit The sequence criterion level.
+     *  @param node The current node in the tree to examine.
+     *  @param outgroup The outgroup, or null if this tree has none.
+     *  @param trees The list to add the sub-trees to.
+     */
+    private void split (Double crit, Node node, Node outgroup,
+        ArrayList<Tree> trees) {
+        // The outgroup is not part of any bin.
+        if (node.isOutgroup ()) return;
+        if (node.isSingleBin (crit)) {
+            trees.add (subtree (node, outgroup));
+            return;
+        }
+        for (Node child: node.getChildren ()) {
+            split (crit, child, outgroup, trees);
+        }
+    }
+
+
+    /**
+     *  Private method to copy a node and its descendants into a new tree,
+     *  under a new root node with a copy of the outgroup.
+     *
+     *  @param node The node to copy.
+     *  @param outgroup The outgroup, or null if this tree has none.
+     *  @return The new tree.
+     */
+    private Tree subtree (Node node, Node outgroup) {
+        Tree tree = new Tree ();
+        Node clade = new Node (node);
+        if (node == root) {
+            // The whole tree is a single bin, and already contains the
+            // outgroup.
+            clade.setDistance (0.0d);
+            tree.root = clade;
+            return tree;
+        }
+        // Keep the distance from each leaf node to the root, and so to the
+        // outgroup, the same as in this tree.
+        clade.setDistance (node.distanceFromRootNode ());
+        if (outgroup != null) {
+            tree.root.addChild (new Node (outgroup));
+        }
+        tree.root.addChild (clade);
+        return tree;
     }
 
     /**
